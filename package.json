@@ -7,7 +7,7 @@
     "clean": "pnpm -r clean",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @huyooo/ones-sdk test",
+    "test": "pnpm --filter @huyooo/ones-sdk test && pnpm --filter @huyooo/create-ones-app test",
     "sync:local:auth": "pnpm --filter @huyooo/auth-api sync:local",
     "sync:local:billing": "pnpm --filter @huyooo/billing-api sync:local",
     "sync:local:ones": "pnpm --filter @huyooo/ones-api sync:local",

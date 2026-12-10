@@ -5,6 +5,19 @@
   "private": false,
   "type": "module",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huyooo-tech/ones-sdk.git",
+    "directory": "packages/create-ones-app"
+  },
+  "bugs": {
+    "url": "https://github.com/huyooo-tech/ones-sdk/issues"
+  },
+  "homepage": "https://github.com/huyooo-tech/ones-sdk#readme",
   "files": [
     "dist",
     "README.md"
