@@ -1,8 +1,9 @@
-name: Release to npm (OIDC Trusted Publishing)
+name: Release Package (OIDC Trusted Publishing)
 
 on:
   push:
     tags:
+      - '@huyooo/*@*'
       - 'v*'
 
 jobs:
@@ -27,8 +28,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck, test, and build
-        run: pnpm typecheck && pnpm test && pnpm build
+      - name: Build, typecheck, and test workspace
+        run: pnpm build && pnpm typecheck && pnpm test
 
-      - name: Publish @huyooo/ones-sdk via OIDC
-        run: npm publish --provenance --access public
+      - name: Resolve target package and publish via OIDC
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" =~ ^(@huyooo/[^@]+)@.+$ ]]; then
+            PKG="${BASH_REMATCH[1]}"
+          elif [[ "$TAG" == v* ]]; then
+            PKG="@huyooo/ones-sdk"
+          else
+            echo "Unsupported tag format: $TAG"
+            exit 1
+          fi
+          echo "Publishing $PKG from tag $TAG"
+          pnpm --filter "$PKG" publish --provenance --access public --no-git-checks

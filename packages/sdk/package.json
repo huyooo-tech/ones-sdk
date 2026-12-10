@@ -1,0 +1,88 @@
+{
+  "name": "@huyooo/ones-sdk",
+  "version": "0.2.0",
+  "description": "Framework-agnostic TypeScript SDK for ONES (auth, billing, messages, feedback, passkey, upload, and typed API clients).",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js",
+      "default": "./dist/api.js"
+    },
+    "./upload": {
+      "types": "./dist/upload/index.d.ts",
+      "import": "./dist/upload/index.js",
+      "default": "./dist/upload/index.js"
+    },
+    "./passkey": {
+      "types": "./dist/passkey/index.d.ts",
+      "import": "./dist/passkey/index.js",
+      "default": "./dist/passkey/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huyooo-tech/ones-sdk.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/huyooo-tech/ones-sdk/issues"
+  },
+  "homepage": "https://github.com/huyooo-tech/ones-sdk#readme",
+  "scripts": {
+    "dev": "tsdown --watch",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo tsconfig.build.tsbuildinfo",
+    "build:js": "tsdown",
+    "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build": "pnpm clean && pnpm build:js && pnpm build:types",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@huyooo/ai-api": "workspace:^",
+    "@huyooo/auth-api": "workspace:^",
+    "@huyooo/billing-api": "workspace:^",
+    "@huyooo/log-api": "workspace:^",
+    "@huyooo/ones-api": "workspace:^",
+    "@huyooo/webhook-api": "workspace:^",
+    "@vafast/api-client": "^0.3.8"
+  },
+  "peerDependencies": {
+    "@simplewebauthn/browser": "^11.0.0",
+    "cos-js-sdk-v5": "^1.10.1"
+  },
+  "peerDependenciesMeta": {
+    "@simplewebauthn/browser": {
+      "optional": true
+    },
+    "cos-js-sdk-v5": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@simplewebauthn/browser": "^11.0.0",
+    "@types/node": "^22.10.0",
+    "cos-js-sdk-v5": "^1.10.1"
+  }
+}

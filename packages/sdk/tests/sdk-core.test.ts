@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   NEED_BIND_PHONE_CODE,
+  ONES_PROD_API_BASE,
   SERVICE_ACCESS_WAITLISTED_CODE,
   TOKEN_EXPIRED_CODE,
   createMemoryTokenStorage,
+  createOnesCoreClients,
   createOnesSDK,
+  getOnesApiBase,
 } from '../src'
 
 function jsonResponse(body: unknown, status = 200) {
@@ -227,5 +230,54 @@ describe('createOnesSDK core runtime', () => {
     const lastErr = onError.mock.calls.at(-1)?.[0]
     expect(lastErr?.silent).toBe(false)
     expect(lastErr?.userMessage).toBe('boom')
+  })
+
+  it('supports production defaults and lightweight createOnesCoreClients (ones-api replacement)', async () => {
+    expect(getOnesApiBase('ai')).toBe(ONES_PROD_API_BASE.ai)
+    expect(getOnesApiBase('ai', 'http://localhost:9007/aiRestfulApi/')).toBe('http://localhost:9007/aiRestfulApi')
+
+    const prodSdk = createOnesSDK({
+      appId: 'app-prod',
+      useProdDefaults: true,
+      endpoints: { auth: 'http://localhost:9003/authRestfulApi' },
+      fetch: vi.fn<typeof fetch>(),
+    })
+    expect(prodSdk.config.endpoints.auth).toBe('http://localhost:9003/authRestfulApi')
+    expect(prodSdk.config.endpoints.ones).toBe('https://ones.huyooo.com/onesRestfulApi')
+
+    const calls: Array<{ url: string; appId: string; auth: string }> = []
+    const fetchMock = vi.fn<typeof fetch>(async (input) => {
+      const req = input as Request
+      calls.push({
+        url: req.url,
+        appId: req.headers.get('app-id') || '',
+        auth: req.headers.get('authorization') || '',
+      })
+      if (req.url.includes('/billingRestfulApi/')) {
+        return jsonResponse({ code: 401, message: 'unauthorized' }, 401)
+      }
+      return jsonResponse({ ok: true })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const onUnauthorized = vi.fn()
+    const clients = createOnesCoreClients({
+      appId: 'app-ext',
+      getToken: () => 'ext-jwt',
+      bases: { ones: 'http://localhost:9002/onesRestfulApi' },
+      onUnauthorized,
+    })
+
+    await clients.ai.models.find.post({ current: 1, pageSize: 10, where: {} })
+    await clients.ones.repositories.find.post({ current: 1, pageSize: 10, where: {} })
+    await clients.billing.products.options.post()
+
+    expect(calls[0]).toEqual({
+      url: 'https://ai.huyooo.com/aiRestfulApi/models/find',
+      appId: 'app-ext',
+      auth: 'Bearer ext-jwt',
+    })
+    expect(calls[1].url).toBe('http://localhost:9002/onesRestfulApi/repositories/find')
+    expect(onUnauthorized).toHaveBeenCalledTimes(1)
   })
 })

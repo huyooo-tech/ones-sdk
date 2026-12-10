@@ -17,6 +17,12 @@ export default defineConfig({
   treeshake: true,
   deps: {
     neverBundle: [
+      '@huyooo/ai-api',
+      '@huyooo/auth-api',
+      '@huyooo/billing-api',
+      '@huyooo/log-api',
+      '@huyooo/ones-api',
+      '@huyooo/webhook-api',
       '@vafast/api-client',
       '@simplewebauthn/browser',
       'cos-js-sdk-v5',

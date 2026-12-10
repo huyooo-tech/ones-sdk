@@ -22,11 +22,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck
+      - name: Build all packages
+        run: pnpm build
+
+      - name: Typecheck all packages
         run: pnpm typecheck
 
-      - name: Run tests
+      - name: Run SDK tests
         run: pnpm test
-
-      - name: Build bundle and declarations
-        run: pnpm build

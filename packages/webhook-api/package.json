@@ -1,0 +1,45 @@
+{
+  "name": "@huyooo/webhook-api",
+  "version": "0.1.0",
+  "description": "Typed vafast API client and endpoint constants for ONES webhook-server.",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huyooo-tech/ones-sdk.git",
+    "directory": "packages/webhook-api"
+  },
+  "scripts": {
+    "dev": "tsdown --watch",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo tsconfig.build.tsbuildinfo",
+    "build:js": "tsdown",
+    "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build": "pnpm clean && pnpm build:js && pnpm build:types",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "sync:local": "vafast sync --url http://localhost:9006 --endpoint /webhookRestfulApi/api-spec --out src/generated.ts --strip-prefix /webhookRestfulApi",
+    "sync:prod": "vafast sync --url https://webhook.huyooo.com --endpoint /webhookRestfulApi/api-spec --out src/generated.ts --strip-prefix /webhookRestfulApi"
+  },
+  "dependencies": {
+    "@vafast/api-client": "^0.3.8"
+  }
+}

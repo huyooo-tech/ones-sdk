@@ -1,27 +1,39 @@
-# @huyooo/ones-sdk
+# ONES SDK Monorepo
 
-Framework-agnostic TypeScript SDK for ONES platform services (`auth`, `ones`, `billing`, `log`, `ai`, `webhook`). Works in **Browser**, **React / TanStack / Vue / Svelte**, **Electron / Tauri**, and **Node.js**.
+Framework-agnostic TypeScript SDK and per-service typed API contract packages for the ONES platform (`huyooo-tech/ones-sdk`).
 
-## Installation
+## Packages
+
+| Package | Version | Purpose |
+|---|---|---|
+| [`@huyooo/ones-sdk`](./packages/sdk) | `0.2.0` | Unified runtime: `TokenStorage`, single-flight `40101` refresh, events, `auth`, `billing`, `messages`, `feedback`, `./upload`, `./passkey`, `./api`, `createOnesClients`. |
+| [`@huyooo/auth-api`](./packages/auth-api) | `0.1.0` | Typed vafast API contract for `auth-server`. |
+| [`@huyooo/billing-api`](./packages/billing-api) | `0.1.0` | Typed vafast API contract for `billing-server`. |
+| [`@huyooo/ones-api`](./packages/ones-api) | `1.0.0` | Typed vafast API contract for `ones-server`. |
+| [`@huyooo/ai-api`](./packages/ai-api) | `0.1.0` | Typed vafast API contract for `ai-server`. |
+| [`@huyooo/log-api`](./packages/log-api) | `0.1.0` | Typed vafast API contract for `log-server`. |
+| [`@huyooo/webhook-api`](./packages/webhook-api) | `0.1.0` | Typed vafast API contract for `webhook-server`. |
+
+Because each backend microservice deploys independently, each `*-api` contract package maintains its own SemVer lifecycle and can be synced/published without bumping unrelated services.
+
+## Quick Start
 
 ```bash
 pnpm add @huyooo/ones-sdk
 ```
-
-## Quick Start
 
 ```ts
 import { createOnesSDK } from '@huyooo/ones-sdk'
 
 export const ones = createOnesSDK({
   appId: 'your-app-id',
-  baseUrl: 'https://api.huyooo.com', // Optional; defaults to relative /*RestfulApi prefixes
+  baseUrl: 'https://api.huyooo.com',
   hooks: {
     onUnauthorized: () => {
-      // Open your app login UI or redirect
+      // Open your login modal or redirect
     },
     onNeedBindPhone: () => {
-      // Prompt phone verification when required by app policy
+      // Prompt phone verification when required
     },
     onError: (err) => {
       console.warn(err.userMessage)
@@ -29,63 +41,74 @@ export const ones = createOnesSDK({
   },
 })
 
-// Unified sign-in (stores tokens automatically + emits `signIn`)
-await ones.auth.signInUnified({
-  identifier: 'user@example.com',
-  password: 'secret',
-  method: 'password',
-})
-
-// Typed backend API calls
 const { data: profile } = await ones.auth.getProfile()
-const { subscription, trial } = await ones.billing.getSubscriptionSummary()
-const { data: messages } = await ones.messages.listOwn({ current: 1, pageSize: 10 })
 ```
 
-## Subpath Exports
-
-Keep your Node.js / SSR bundle free of browser-only dependencies (`cos-js-sdk-v5`, `@simplewebauthn/browser`):
-
-- `@huyooo/ones-sdk` — `createOnesSDK`, `createOnesApiClients`, storages, events, auth/billing/messages/feedback modules, pure billing/identity/MIME helpers.
-- `@huyooo/ones-sdk/api` — raw generated `@vafast/api-client` factories (`createAuthClient`, `createOnesClient`, `createBillingClient`, `createLogClient`, `createAiClient`, `createWebhookClient`).
-- `@huyooo/ones-sdk/upload` — `createBrowserUploadService` & `createBrowserCosTransport` (browser direct-to-COS upload).
-- `@huyooo/ones-sdk/passkey` — `createPasskeyService` & WebAuthn helpers (`loginWithPasskey`, `registerPasskey`, `listPasskeys`).
+### Lightweight Client Usage (`@huyooo/ones-api` replacement)
 
 ```ts
-import { createBrowserUploadService } from '@huyooo/ones-sdk/upload'
-import { createPasskeyService } from '@huyooo/ones-sdk/passkey'
+import { createOnesCoreClients } from '@huyooo/ones-sdk'
 
-const uploader = createBrowserUploadService(ones.api)
-const passkey = createPasskeyService(ones)
-```
-
-## Node.js / Custom Storage Usage
-
-```ts
-import { createMemoryTokenStorage, createOnesSDK } from '@huyooo/ones-sdk'
-
-const sdk = createOnesSDK({
+const clients = createOnesCoreClients({
   appId: 'your-app-id',
-  baseUrl: 'https://api.huyooo.com',
-  clientKey: 'desktop',
-  storage: createMemoryTokenStorage({
-    accessToken: process.env.ONES_JWT,
-  }),
+  getToken: () => localStorage.getItem('jwtToken'),
 })
 ```
 
-## Automated npm Publishing (OIDC Trusted Publishing — Zero 2FA & Zero `NPM_TOKEN`)
+### Optional Subpaths
 
-This repository ships [`.github/workflows/release.yml`](.github/workflows/release.yml) configured with `id-token: write`.
+- `@huyooo/ones-sdk/api` — raw factories from all 6 `*-api` packages
+- `@huyooo/ones-sdk/upload` — browser direct-to-COS upload (install optional peer `cos-js-sdk-v5`)
+- `@huyooo/ones-sdk/passkey` — WebAuthn passkeys (install optional peer `@simplewebauthn/browser`)
 
-1. Push this repo to GitHub (`https://github.com/huyooo-tech/ones-sdk`).
-2. For the very first release (so the `@huyooo/ones-sdk` package record exists on npmjs.com), run `pnpm build && npm publish --access public` once manually, or create/configure Trusted Publishing on `npmjs.com`:
-   - Open package **Settings → Trusted Publisher → GitHub Actions**
-   - Organization/Owner: `huyooo-tech` (or your GitHub owner)
-   - Repository: `ones-sdk`
-   - Workflow filename: `release.yml`
-3. Every future release is automatic without `NPM_TOKEN` or 2FA:
-   ```bash
-   npm version patch
-   git push origin main --follow-tags
-   ```
+## Local Development
+
+```bash
+pnpm install
+pnpm build
+pnpm typecheck
+pnpm test
+```
+
+Sync schemas from local or production services:
+
+```bash
+pnpm sync:local:auth     # or pnpm sync:local:all
+pnpm sync:prod:billing   # or pnpm sync:prod:all
+```
+
+## Independent Package Releases (OIDC Trusted Publishing)
+
+Each package should bind Trusted Publisher on npmjs.com (`huyooo-tech` / `ones-sdk` / `release.yml`, plus `sync-spec.yml` if using auto-sync publish).
+
+Trigger a release by pushing the package tag:
+
+```bash
+# Release @huyooo/billing-api
+cd packages/billing-api && npm version patch && cd ../..
+git add packages/billing-api/package.json
+git commit -m "chore(billing-api): release v0.1.1"
+git tag @huyooo/billing-api@0.1.1
+git push origin main --follow-tags
+
+# Release @huyooo/ones-sdk
+cd packages/sdk && npm version patch && cd ../..
+git add packages/sdk/package.json
+git commit -m "chore(sdk): release v0.2.1"
+git tag @huyooo/ones-sdk@0.2.1
+git push origin main --follow-tags
+```
+
+## Auto-Sync from CNB Backend Deployments
+
+At the end of a backend service's `.cnb.yml` deploy stage (e.g. `billing-server`), trigger `sync-spec.yml`:
+
+```yaml
+- name: Notify ones-sdk to sync billing-api
+  script: |
+    curl -sSf -X POST \
+      -H "Accept: application/vnd.github+json" \
+      -H "Authorization: Bearer ${GITHUB_DISPATCH_TOKEN}" \
+      https://api.github.com/repos/huyooo-tech/ones-sdk/dispatches \
+      -d '{"event_type":"sync-api","client_payload":{"service":"billing","auto_publish":true}}'
+```

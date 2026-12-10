@@ -1,3 +1,5 @@
+import { ONES_PROD_API_BASE, ONES_RESTFUL_PREFIX } from '../core/prodBases'
+
 export type OnesClientKey = 'web' | 'desktop' | 'ios' | 'android' | 'mini_program' | (string & {})
 
 export type OnesPlatform =
@@ -93,6 +95,12 @@ export interface CreateOnesSDKOptions {
    * `/authRestfulApi`, `/onesRestfulApi`, etc. Ignored per service when `endpoints` specifies a URL.
    */
   baseUrl?: string
+  /**
+   * When `true` and neither `baseUrl` nor `endpoints.<service>` is provided,
+   * default to `ONES_PROD_API_BASE` (e.g. `https://auth.huyooo.com/authRestfulApi`).
+   * Defaults to `false` (relative `/*RestfulApi` prefixes for proxied web apps).
+   */
+  useProdDefaults?: boolean
   /** Per-service endpoint overrides. */
   endpoints?: OnesEndpoints
   /** Request timeout in milliseconds. Defaults to `30000`. */
@@ -116,17 +124,14 @@ export interface ResolvedOnesConfig {
   readonly fetch: typeof globalThis.fetch
 }
 
-const DEFAULT_PREFIXES = {
-  auth: '/authRestfulApi',
-  ones: '/onesRestfulApi',
-  billing: '/billingRestfulApi',
-  log: '/logRestfulApi',
-  ai: '/aiRestfulApi',
-  webhook: '/webhookRestfulApi',
-} as const
-
-function joinEndpoint(baseUrl: string, override: string | undefined, defaultPrefix: string): string {
-  const target = (override ?? defaultPrefix).trim()
+function joinEndpoint(
+  baseUrl: string,
+  override: string | undefined,
+  defaultPrefix: string,
+  prodDefault: string,
+  useProdDefaults: boolean,
+): string {
+  const target = (override ?? (baseUrl ? defaultPrefix : (useProdDefaults ? prodDefault : defaultPrefix))).trim()
   if (!baseUrl) {
     return target.replace(/\/+$/, '') || defaultPrefix
   }
@@ -163,6 +168,7 @@ export function resolveOnesConfig(options: CreateOnesSDKOptions): ResolvedOnesCo
   }
 
   const baseUrl = options.baseUrl?.trim() ?? ''
+  const useProdDefaults = options.useProdDefaults === true
   const endpointsInput = options.endpoints ?? {}
 
   const fetchImpl = options.fetch ?? globalThis.fetch
@@ -177,12 +183,12 @@ export function resolveOnesConfig(options: CreateOnesSDKOptions): ResolvedOnesCo
     platform,
     appVersion: options.appVersion?.trim() || undefined,
     endpoints: Object.freeze({
-      auth: joinEndpoint(baseUrl, endpointsInput.auth, DEFAULT_PREFIXES.auth),
-      ones: joinEndpoint(baseUrl, endpointsInput.ones, DEFAULT_PREFIXES.ones),
-      billing: joinEndpoint(baseUrl, endpointsInput.billing, DEFAULT_PREFIXES.billing),
-      log: joinEndpoint(baseUrl, endpointsInput.log, DEFAULT_PREFIXES.log),
-      ai: joinEndpoint(baseUrl, endpointsInput.ai, DEFAULT_PREFIXES.ai),
-      webhook: joinEndpoint(baseUrl, endpointsInput.webhook, DEFAULT_PREFIXES.webhook),
+      auth: joinEndpoint(baseUrl, endpointsInput.auth, ONES_RESTFUL_PREFIX.auth, ONES_PROD_API_BASE.auth, useProdDefaults),
+      ones: joinEndpoint(baseUrl, endpointsInput.ones, ONES_RESTFUL_PREFIX.ones, ONES_PROD_API_BASE.ones, useProdDefaults),
+      billing: joinEndpoint(baseUrl, endpointsInput.billing, ONES_RESTFUL_PREFIX.billing, ONES_PROD_API_BASE.billing, useProdDefaults),
+      log: joinEndpoint(baseUrl, endpointsInput.log, ONES_RESTFUL_PREFIX.log, ONES_PROD_API_BASE.log, useProdDefaults),
+      ai: joinEndpoint(baseUrl, endpointsInput.ai, ONES_RESTFUL_PREFIX.ai, ONES_PROD_API_BASE.ai, useProdDefaults),
+      webhook: joinEndpoint(baseUrl, endpointsInput.webhook, ONES_RESTFUL_PREFIX.webhook, ONES_PROD_API_BASE.webhook, useProdDefaults),
     }),
     timeout: options.timeout ?? 30_000,
     fetch: fetchImpl,

@@ -1,0 +1,116 @@
+name: Sync Service API Specs
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service spec to sync
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - auth
+          - billing
+          - ones
+          - ai
+          - log
+          - webhook
+      auto_publish:
+        description: Bump patch version, tag, and publish changed *-api packages via OIDC
+        required: false
+        default: false
+        type: boolean
+  repository_dispatch:
+    types:
+      - sync-api
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
+        run: npm install -g npm@latest && npm --version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync requested API schema(s) from production
+        run: |
+          SVC="${{ inputs.service || github.event.client_payload.service || 'all' }}"
+          if [[ "$SVC" == "all" ]]; then
+            pnpm sync:prod:all
+          else
+            pnpm "sync:prod:${SVC}"
+          fi
+
+      - name: Detect changed service specs
+        id: changes
+        run: |
+          CHANGED=""
+          for svc in auth billing ones ai log webhook; do
+            if ! git diff --quiet -- "packages/${svc}-api/src/generated.ts"; then
+              CHANGED="${CHANGED} ${svc}"
+            fi
+          done
+          CHANGED="$(echo "$CHANGED" | xargs)"
+          echo "services=${CHANGED}" >> "$GITHUB_OUTPUT"
+          if [[ -n "$CHANGED" ]]; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+            echo "Changed services: $CHANGED"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "No API spec changes detected."
+          fi
+
+      - name: Build, typecheck, and test workspace after sync
+        if: steps.changes.outputs.has_changes == 'true'
+        run: pnpm build && pnpm typecheck && pnpm test
+
+      - name: Commit, tag, and publish changed *-api packages
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          AUTO_PUB="${{ inputs.auto_publish }}"
+          if [[ -z "$AUTO_PUB" ]]; then
+            AUTO_PUB="${{ github.event.client_payload.auto_publish || 'false' }}"
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          PUBLISHED_TAGS=""
+          for svc in ${{ steps.changes.outputs.services }}; do
+            PKG_DIR="packages/${svc}-api"
+            PKG_NAME="@huyooo/${svc}-api"
+            if [[ "$AUTO_PUB" == "true" ]]; then
+              NEW_VER=$(cd "$PKG_DIR" && npm version patch --no-git-tag-version)
+              git add "$PKG_DIR/src/generated.ts" "$PKG_DIR/package.json"
+              git commit -m "chore(${svc}-api): sync api spec (${NEW_VER})"
+              TAG="${PKG_NAME}@${NEW_VER#v}"
+              git tag -a "$TAG" -m "$TAG"
+              PUBLISHED_TAGS="${PUBLISHED_TAGS} ${TAG}"
+            else
+              git add "$PKG_DIR/src/generated.ts"
+              git commit -m "chore(${svc}-api): sync api spec"
+            fi
+          done
+
+          git push origin main --follow-tags
+
+          if [[ "$AUTO_PUB" == "true" ]]; then
+            for svc in ${{ steps.changes.outputs.services }}; do
+              pnpm --filter "@huyooo/${svc}-api" publish --provenance --access public --no-git-checks
+            done
+          fi

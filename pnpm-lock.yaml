@@ -165,20 +165,13 @@ settings:
 importers:
 
   .:
-    dependencies:
-      '@simplewebauthn/browser':
-        specifier: ^11.0.0
-        version: 11.0.0
-      '@vafast/api-client':
-        specifier: ^0.3.8
-        version: 0.3.9(vafast@0.8.5)
-      cos-js-sdk-v5:
-        specifier: ^1.10.1
-        version: 1.10.1
     devDependencies:
       '@types/node':
         specifier: ^22.10.0
         version: 22.20.7
+      '@vafast/api-client':
+        specifier: ^0.3.8
+        version: 0.3.9(vafast@0.8.5)
       '@vafast/cli':
         specifier: ^0.2.3
         version: 0.2.6
@@ -191,6 +184,76 @@ importers:
       vitest:
         specifier: ^3.2.0
         version: 3.2.7(@types/node@22.20.7)
+
+  packages/ai-api:
+    dependencies:
+      '@vafast/api-client':
+        specifier: ^0.3.8
+        version: 0.3.9(vafast@0.8.5)
+
+  packages/auth-api:
+    dependencies:
+      '@vafast/api-client':
+        specifier: ^0.3.8
+        version: 0.3.9(vafast@0.8.5)
+
+  packages/billing-api:
+    dependencies:
+      '@vafast/api-client':
+        specifier: ^0.3.8
+        version: 0.3.9(vafast@0.8.5)
+
+  packages/log-api:
+    dependencies:
+      '@vafast/api-client':
+        specifier: ^0.3.8
+        version: 0.3.9(vafast@0.8.5)
+
+  packages/ones-api:
+    dependencies:
+      '@vafast/api-client':
+        specifier: ^0.3.8
+        version: 0.3.9(vafast@0.8.5)
+
+  packages/sdk:
+    dependencies:
+      '@huyooo/ai-api':
+        specifier: workspace:^
+        version: link:../ai-api
+      '@huyooo/auth-api':
+        specifier: workspace:^
+        version: link:../auth-api
+      '@huyooo/billing-api':
+        specifier: workspace:^
+        version: link:../billing-api
+      '@huyooo/log-api':
+        specifier: workspace:^
+        version: link:../log-api
+      '@huyooo/ones-api':
+        specifier: workspace:^
+        version: link:../ones-api
+      '@huyooo/webhook-api':
+        specifier: workspace:^
+        version: link:../webhook-api
+      '@vafast/api-client':
+        specifier: ^0.3.8
+        version: 0.3.9(vafast@0.8.5)
+    devDependencies:
+      '@simplewebauthn/browser':
+        specifier: ^11.0.0
+        version: 11.0.0
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.7
+      cos-js-sdk-v5:
+        specifier: ^1.10.1
+        version: 1.10.1
+
+  packages/webhook-api:
+    dependencies:
+      '@vafast/api-client':
+        specifier: ^0.3.8
+        version: 0.3.9(vafast@0.8.5)
 
 packages:
 

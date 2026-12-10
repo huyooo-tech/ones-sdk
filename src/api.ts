@@ -1,6 +1,0 @@
-export { createApiClient as createAiClient, type Api as AiApi } from './types/api/ai.generated'
-export { createApiClient as createAuthClient, type Api as AuthApi } from './types/api/auth.generated'
-export { createApiClient as createBillingClient, type Api as BillingApi } from './types/api/billing.generated'
-export { createApiClient as createLogClient, type Api as LogApi } from './types/api/log.generated'
-export { createApiClient as createOnesClient, type Api as OnesApi } from './types/api/ones.generated'
-export { createApiClient as createWebhookClient, type Api as WebhookApi } from './types/api/webhook.generated'

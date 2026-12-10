@@ -1,12 +1,12 @@
+import { createApiClient as createAiClient } from '@huyooo/ai-api'
+import { createApiClient as createAuthClient } from '@huyooo/auth-api'
+import { createApiClient as createBillingClient } from '@huyooo/billing-api'
+import { createApiClient as createLogClient } from '@huyooo/log-api'
+import { createApiClient as createOnesClient } from '@huyooo/ones-api'
+import { createApiClient as createWebhookClient } from '@huyooo/webhook-api'
 import { createClient, type Client } from '@vafast/api-client'
 import type { ResolvedOnesConfig } from '../types/config'
 import type { OnesMiddlewareBundle } from './middlewares'
-import { createApiClient as createAiClient } from '../types/api/ai.generated'
-import { createApiClient as createAuthClient } from '../types/api/auth.generated'
-import { createApiClient as createBillingClient } from '../types/api/billing.generated'
-import { createApiClient as createLogClient } from '../types/api/log.generated'
-import { createApiClient as createOnesClient } from '../types/api/ones.generated'
-import { createApiClient as createWebhookClient } from '../types/api/webhook.generated'
 
 export type AuthApiClient = ReturnType<typeof createAuthClient>
 export type OnesApiClient = ReturnType<typeof createOnesClient>

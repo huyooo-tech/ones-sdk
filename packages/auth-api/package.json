@@ -1,0 +1,45 @@
+{
+  "name": "@huyooo/auth-api",
+  "version": "0.1.0",
+  "description": "Typed vafast API client and endpoint constants for ONES auth-server.",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huyooo-tech/ones-sdk.git",
+    "directory": "packages/auth-api"
+  },
+  "scripts": {
+    "dev": "tsdown --watch",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo tsconfig.build.tsbuildinfo",
+    "build:js": "tsdown",
+    "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build": "pnpm clean && pnpm build:js && pnpm build:types",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "sync:local": "vafast sync --url http://localhost:9003 --endpoint /authRestfulApi/api-spec --out src/generated.ts --strip-prefix /authRestfulApi",
+    "sync:prod": "vafast sync --url https://auth.huyooo.com --endpoint /authRestfulApi/api-spec --out src/generated.ts --strip-prefix /authRestfulApi"
+  },
+  "dependencies": {
+    "@vafast/api-client": "^0.3.8"
+  }
+}

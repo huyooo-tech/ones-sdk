@@ -5,7 +5,7 @@ import {
   type OnesEventName,
   type Unsubscribe,
 } from './core/events'
-import { createOnesMiddlewares } from './core/middlewares'
+import { createOnesMiddlewares, type OnesMiddlewareBundle } from './core/middlewares'
 import { resolveDefaultTokenStorage } from './core/storage'
 import { createAuthModule, type OnesAuthModule } from './modules/auth'
 import { createBillingModule, type OnesBillingModule } from './modules/billing'
@@ -21,6 +21,7 @@ import {
 export interface OnesSDK {
   readonly config: ResolvedOnesConfig
   readonly storage: TokenStorage
+  readonly middlewares: OnesMiddlewareBundle
   readonly api: OnesApiClients
   readonly auth: OnesAuthModule
   readonly billing: OnesBillingModule
@@ -71,6 +72,7 @@ export function createOnesSDK(options: CreateOnesSDKOptions): OnesSDK {
   return {
     config,
     storage,
+    middlewares,
     api,
     auth,
     billing,
