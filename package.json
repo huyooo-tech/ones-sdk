@@ -1,0 +1,81 @@
+{
+  "name": "@huyooo/ones-sdk",
+  "version": "0.1.0",
+  "description": "Framework-agnostic TypeScript SDK for ONES (auth, billing, messages, feedback, passkey, upload, and typed API clients).",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@12.16.1",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js",
+      "default": "./dist/api.js"
+    },
+    "./upload": {
+      "types": "./dist/upload/index.d.ts",
+      "import": "./dist/upload/index.js",
+      "default": "./dist/upload/index.js"
+    },
+    "./passkey": {
+      "types": "./dist/passkey/index.d.ts",
+      "import": "./dist/passkey/index.js",
+      "default": "./dist/passkey/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/huyooo-tech/ones-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/huyooo-tech/ones-sdk/issues"
+  },
+  "homepage": "https://github.com/huyooo-tech/ones-sdk#readme",
+  "scripts": {
+    "dev": "tsdown --watch",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo tsconfig.build.tsbuildinfo",
+    "build:js": "tsdown",
+    "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build": "pnpm clean && pnpm build:js && pnpm build:types",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "pnpm build",
+    "sync:types": "pnpm sync:auth && pnpm sync:billing && pnpm sync:ones && pnpm sync:log && pnpm sync:ai && pnpm sync:webhook",
+    "sync:auth": "vafast sync --url http://localhost:9003 --endpoint /authRestfulApi/api-spec --out src/types/api/auth.generated.ts --strip-prefix /authRestfulApi",
+    "sync:billing": "vafast sync --url http://localhost:9004 --endpoint /billingRestfulApi/api-spec --out src/types/api/billing.generated.ts --strip-prefix /billingRestfulApi",
+    "sync:ones": "vafast sync --url http://localhost:9002 --endpoint /onesRestfulApi/api-spec --out src/types/api/ones.generated.ts --strip-prefix /onesRestfulApi",
+    "sync:log": "vafast sync --url http://localhost:9005 --endpoint /logRestfulApi/api-spec --out src/types/api/log.generated.ts --strip-prefix /logRestfulApi",
+    "sync:ai": "vafast sync --url http://localhost:9007 --endpoint /aiRestfulApi/api-spec --out src/types/api/ai.generated.ts --strip-prefix /aiRestfulApi",
+    "sync:webhook": "vafast sync --url http://localhost:9006 --endpoint /webhookRestfulApi/api-spec --out src/types/api/webhook.generated.ts --strip-prefix /webhookRestfulApi"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "^11.0.0",
+    "@vafast/api-client": "^0.3.8",
+    "cos-js-sdk-v5": "^1.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@vafast/cli": "^0.2.3",
+    "tsdown": "^0.21.0",
+    "typescript": "^5.6.3",
+    "vitest": "^3.2.0"
+  }
+}
