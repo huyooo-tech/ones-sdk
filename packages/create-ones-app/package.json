@@ -1,6 +1,6 @@
 {
   "name": "@huyooo/create-ones-app",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Unified ONES scaffolding CLI for TanStack Start SSR, Vite React SPA, vafast API, and Fullstack Monorepo apps with zero-config ones.json deployment.",
   "private": false,
   "type": "module",
